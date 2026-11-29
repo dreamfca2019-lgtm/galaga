@@ -304,14 +304,15 @@
 
   /* ── 자주 키우는 화초의 관리 요령 (학명 조각으로 찾음) ── */
   var CARE = [
-    {k:['monstera','philodendron'], ko:'몬스테라', water:'1주일에 한 번, 흙이 마르면 듬뿍', light:'밝은 간접 햇빛', tip:'잎에 갈라진 구멍은 정상이에요.'},
+    {k:['monstera'], ko:'몬스테라', water:'1주일에 한 번, 흙이 마르면 듬뿍', light:'밝은 간접 햇빛', tip:'잎에 갈라진 구멍은 정상이에요.'},
     {k:['sansevieria','trifasciata'], ko:'산세베리아', water:'2~3주에 한 번, 흙이 완전히 마르면', light:'해가 직접 닿지 않는 곳', tip:'물을 적게 줘도 잘 견뎌요.'},
     {k:['spathiphyllum'], ko:'스파티필름', water:'5~7일에 한 번, 잎이 살짝 처지면', light:'밝은 간접 햇빛', tip:'물이 모자라면 잎이 축 처져요.'},
     {k:['epipremnum','scindapsus'], ko:'포토스', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'줄기가 길게 자라요.'},
     {k:['zamioculcas'], ko:'금전수', water:'2~3주에 한 번', light:'간접 햇빛, 어두운 곳도 괜찮아요', tip:'물을 너무 자주 주면 뿌리가 썩어요.'},
-    {k:['ficus elastica','elastica'], ko:'고무나무', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'잎을 자주 닦아 주면 좋아요.'},
-    {k:['ficus benjamina','benjamina'], ko:'벤자민 고무나무', water:'1주일에 한 번', light:'햇빛 잘 드는 창가', tip:'자리를 자주 옮기면 잎이 떨어져요.'},
-    {k:['dracaena','sanderiana'], ko:'드라세나', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'물은 흙이 마른 뒤에 주세요.'},
+    {k:['ficus elastica'], ko:'고무나무', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'잎을 자주 닦아 주면 좋아요.'},
+    {k:['ficus benjamina'], ko:'벤자민 고무나무', water:'1주일에 한 번', light:'햇빛 잘 드는 창가', tip:'자리를 자주 옮기면 잎이 떨어져요.'},
+    {k:['philodendron'], ko:'필로덴드론', water:'1주일에 한 번, 흙이 마르면', light:'밝은 간접 햇빛', tip:'덩굴이 길게 자라요.'},
+    {k:['dracaena'], ko:'드라세나', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'물은 흙이 마른 뒤에 주세요.'},
     {k:['chlorophytum'], ko:'접란', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎 끝이 마르면 물이 부족해요.'},
     {k:['aloe'], ko:'알로에', water:'2~3주에 한 번, 흙이 바싹 마르면', light:'햇빛 잘 드는 곳', tip:'물을 많이 주면 썩어요.'},
     {k:['echeveria','crassula','sedum','haworthia','graptopetalum'], ko:'다육이', water:'2주~한 달에 한 번', light:'햇빛 잘 드는 곳', tip:'잎이 쭈글쭈글하면 그때 물을 주세요.'},
@@ -339,7 +340,7 @@
     {k:['cyclamen'], ko:'시클라멘', water:'흙이 마르면, 잎에 물이 안 닿게', light:'밝은 간접 햇빛', tip:'서늘한 곳을 좋아해요.'},
     {k:['clivia'], ko:'군자란', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'뿌리가 꽉 차야 꽃이 피어요.'},
     {k:['hydrangea'], ko:'수국', water:'흙이 마르면 자주, 듬뿍', light:'오전 햇빛', tip:'물을 아주 좋아해요.'},
-    {k:['rosa','rose'], ko:'장미', water:'흙이 마르면 듬뿍', light:'햇빛 잘 드는 곳', tip:'잎에 물이 오래 머물지 않게 하세요.'},
+    {k:['rosa'], ko:'장미', water:'흙이 마르면 듬뿍', light:'햇빛 잘 드는 곳', tip:'잎에 물이 오래 머물지 않게 하세요.'},
     {k:['pelargonium'], ko:'제라늄', water:'1주일에 한 번', light:'햇빛 잘 드는 곳', tip:'꽃이 진 가지는 잘라 주세요.'},
     {k:['chrysanthemum'], ko:'국화', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'물이 모자라면 꽃이 빨리 시들어요.'},
     {k:['dianthus'], ko:'카네이션', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'물은 흙에만 주세요.'},
@@ -389,11 +390,15 @@
   /* ── 관리 요령 찾기 ── */
   function careFor(scientificName){
     var s = (scientificName || '').toLowerCase();
-    for (var i=0;i<CARE.length;i++){
-      var c = CARE[i];
-      for (var j=0;j<c.k.length;j++){
-        if (s.indexOf(c.k[j]) !== -1) return c;
-      }
+    var genus = s.split(' ')[0];
+    var i, j, c;
+    for (i=0;i<CARE.length;i++){            // 1) 속(genus)이 같으면 먼저
+      c = CARE[i];
+      for (j=0;j<c.k.length;j++){ if (genus === c.k[j]) return c; }
+    }
+    for (i=0;i<CARE.length;i++){            // 2) 학명 안에 들어 있으면
+      c = CARE[i];
+      for (j=0;j<c.k.length;j++){ if (s.indexOf(c.k[j]) !== -1) return c; }
     }
     return null;
   }
@@ -438,7 +443,7 @@
     var fd = new FormData();
     fd.append('images', blob, 'plant.jpg');
     fd.append('organs', 'auto');
-    var url = API + '?api-key=' + encodeURIComponent(key) + '&lang=ko&nb-results=4';
+    var url = API + '?api-key=' + encodeURIComponent(key) + '&lang=en&nb-results=4';
     return fetch(url, {method:'POST', body: fd}).then(function(res){
       return res.text().then(function(txt){
         var data = null;
@@ -529,12 +534,11 @@
 
     var list = data.results.map(function(r){
       var sp = r.species || {};
-      var ko = (sp.commonNames && sp.commonNames.length) ? sp.commonNames[0] : '';
+      var en = (sp.commonNames && sp.commonNames.length) ? sp.commonNames[0] : '';
       return {
-        name: ko,
+        en: en,
         sci: sp.scientificNameWithoutAuthor || sp.scientificName || '',
-        score: typeof r.score === 'number' ? r.score : 0,
-        gbif: sp.gbif && sp.gbif.id ? sp.gbif.id : null
+        score: typeof r.score === 'number' ? r.score : 0
       };
     }).filter(function(x){ return x.sci; });
 
@@ -550,11 +554,13 @@
   function renderResult(photo, list, index, withOthers){
     var item = list[index];
     var care = careFor(item.sci);
-    var korean = item.name || (care && care.ko) || '';
+    var korean = (care && care.ko) || '';   // 한국어 이름은 직접 넣어 둔 표에서만 가져온다
 
     setBand('resBand','resPhoto', photo);
-    $('resName').textContent = korean || item.sci;   // 한국어 이름이 없으면 학명만 (지어내지 않음)
-    $('resSci').textContent = korean ? item.sci : '학명만 찾았어요';
+    $('resName').textContent = korean || item.sci;   // 한국어 이름이 없으면 학명 (지어내지 않음)
+    $('resSci').textContent = korean
+      ? (item.en ? (item.sci + ' · ' + item.en) : item.sci)
+      : (item.en ? ('영어 이름: ' + item.en) : '한국 이름은 아직 몰라요');
 
     var pct = Math.round(item.score * 100);
     $('confFill').style.width = Math.max(4, Math.min(100, pct)) + '%';
@@ -574,7 +580,7 @@
     } else {
       $('careWater').textContent = '아직 관리 요령이 없어요';
       $('careLight').textContent = '아직 관리 요령이 없어요';
-      $('careTip').textContent = '이 화초의 물 주기 정보는 아직 준비되지 않았어요.';
+      $('careTip').textContent = '이 화초의 한국 이름과 물 주기 정보는 아직 준비되지 않았어요.';
     }
 
     var box = $('others'), listEl = $('othersList');
@@ -585,7 +591,7 @@
       rest.forEach(function(r, i){
         var b = document.createElement('button');
         b.className = 'other';
-        var nm = r.name || (careFor(r.sci) ? careFor(r.sci).ko : r.sci);
+        var nm = (careFor(r.sci) ? careFor(r.sci).ko : '') || r.en || r.sci;
         b.innerHTML = '<span class="nm2"></span><span>' + Math.round(r.score*100) + '%</span>';
         b.querySelector('.nm2').textContent = nm;
         b.addEventListener('click', function(){ renderResult(photo, list, i+1, false); });
