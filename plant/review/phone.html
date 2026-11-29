@@ -10,5 +10,21 @@
 </head>
 <body>
 <iframe id="phone" src="../index.html?v=7" title="화초 앱 390px 화면"></iframe>
+<script>
+/* 검수용: ?slow=1 이면 앱의 타이머를 늘려 '찾는 중' 화면을 사진으로 담을 수 있게 한다.
+   (앱 자체는 바꾸지 않고, 화면에 보이는 상태도 실제 앱 화면 그대로다.) */
+(function(){
+  var f = document.getElementById('phone');
+  var slow = location.search.indexOf('slow=1') !== -1;
+  if (!slow) return;
+  f.addEventListener('load', function(){
+    try{
+      var w = f.contentWindow;
+      var orig = w.setTimeout;
+      w.setTimeout = function(fn, ms){ return orig.call(w, fn, Math.max(ms || 0, 1) * 60); };
+    }catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
