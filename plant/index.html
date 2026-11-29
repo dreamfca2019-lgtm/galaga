@@ -86,7 +86,7 @@
 
   /* ── 사진 띠 ───────────────────────────── */
   .photo-band{width:100%; height:34vh; min-height:150px; max-height:280px; background:#f3dde5; overflow:hidden;}
-  .photo-band.small{height:26vh; min-height:120px; max-height:210px;}
+  .photo-band.small{height:22vh; min-height:110px; max-height:170px;}
   .photo-band img{width:100%; height:100%; object-fit:cover; display:block;}
   .photo-band.empty{display:none;}
 
@@ -132,14 +132,15 @@
   .src{font-size:20px; color:var(--ink2); margin-top:16px; padding:0 4px;}
 
   /* ── 안내 화면 ───────────────────────────── */
-  .big-ico{font-size:64px; line-height:1; margin:8px 0 12px;}
+  .big-ico{font-size:52px; line-height:1; margin:0 0 10px;}
+  #msgTitle{font-size:clamp(30px, 8vw, 36px);}
   .tips{margin:16px 0 0; padding:0; list-style:none; text-align:left;}
   .tips li{
-    position:relative; padding:14px 16px 14px 46px; margin-bottom:10px;
+    position:relative; padding:13px 14px 13px 42px; margin-bottom:10px;
     background:#fff; border:2px solid var(--line2); border-radius:16px;
     font-size:21px; font-weight:700; color:var(--ink); line-height:1.4;
   }
-  .tips li::before{content:"✔"; position:absolute; left:16px; top:14px; color:var(--rose); font-size:20px;}
+  .tips li::before{content:"✔"; position:absolute; left:14px; top:13px; color:var(--rose); font-size:20px;}
 
   /* ── 설정 ───────────────────────────── */
   .field-label{font-size:21px; font-weight:800; margin:0 0 10px;}
@@ -250,8 +251,8 @@
       <div class="actions">
         <button class="btn primary" id="btnAgain2">다시 찍기</button>
         <button class="btn ghost" id="btnOpenSettings" hidden>열쇠 넣기</button>
-        <button class="btn ghost" id="btnHome">처음으로</button>
       </div>
+      <button class="linkbtn" id="btnHome">처음으로</button>
     </div>
   </section>
 
@@ -620,12 +621,11 @@
     showMsg({
       photo: photo,
       ico: '🔑',
-      title: '지금은 이름을 찾을 수 없어요',
-      body: '무료 열쇠(API 키)를 넣으면 화초 이름을 알려 드려요.',
+      title: '이름을 찾을 수 없어요',
+      body: '무료 열쇠(API 키)를 넣으면 이름을 알려 드려요.',
       tips: [
-        '아래 [열쇠 넣기]를 눌러 주세요.',
-        'my.plantnet.org 에서 무료로 받을 수 있어요.',
-        '열쇠를 넣기 전에도 사진은 찍어 볼 수 있어요.'
+        '[열쇠 넣기]를 눌러 주세요.',
+        'my.plantnet.org 에서 무료로 받을 수 있어요.'
       ],
       again: true,
       settings: true
