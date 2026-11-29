@@ -20,11 +20,13 @@
     --shadow:0 2px 0 #e9c2d0;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  [hidden]{display:none !important;}
   html{-webkit-text-size-adjust:100%; color-scheme:only light;}
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
     font-size:21px; line-height:1.5; letter-spacing:-0.2px;
+    word-break:keep-all; overflow-wrap:break-word;
     padding-bottom:calc(18px + env(safe-area-inset-bottom));
     min-height:100vh;
   }
@@ -473,7 +475,7 @@
 
       if (!key){
         // 열쇠가 없으면 이름을 지어내지 않는다.
-        return delay(500).then(function(){
+        return delay(1200).then(function(){
           showNoKey(prep.preview);
         });
       }
