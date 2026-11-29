@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fff6f8">
+<title>화초 이름 알아보기</title>
+<style>
+  :root{
+    --bg:#fff6f8;
+    --card:#ffffff;
+    --line:#efc3d2;
+    --line2:#f6dbe4;
+    --ink:#141414;
+    --ink2:#3b3b3b;
+    --rose:#a10f49;
+    --rose-strong:#c2185b;
+    --rose-soft:#ffe6ee;
+    --shadow:0 2px 0 #e9c2d0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%; color-scheme:only light;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:21px; line-height:1.5; letter-spacing:-0.2px;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom));
+    min-height:100vh;
+  }
+  /* 폰의 다크모드가 화면을 검게 뒤집지 않게 흰 바탕을 고정 */
+  @media (prefers-color-scheme: dark){
+    body{background:#fff6f8; color:#141414;}
+    .card,.btn.ghost,.btn.secondary,.care,.other{background:#fff; color:#141414;}
+  }
+  #app{max-width:480px; margin:0 auto; background:var(--bg); min-height:100vh;}
+  .screen{display:none;}
+  .screen.on{display:block;}
+  .pad{padding:20px 18px 8px;}
+  .center{text-align:center;}
+  h1{
+    font-size:clamp(38px, 10.5vw, 46px); line-height:1.22; margin:0 0 12px;
+    letter-spacing:-1.2px; font-weight:900;
+  }
+  h2{
+    font-size:clamp(32px, 8.6vw, 38px); line-height:1.25; margin:0 0 10px;
+    letter-spacing:-1px; font-weight:900;
+  }
+  p{margin:0;}
+  .lead{font-size:22px; color:var(--ink2); line-height:1.45;}
+  .top{padding:26px 18px 4px;}
+
+  /* ── 버튼 ───────────────────────────── */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%; min-height:78px; padding:16px 18px;
+    border-radius:20px; border:0; cursor:pointer; text-align:center;
+    font-family:inherit; font-size:27px; font-weight:900; line-height:1.25;
+    letter-spacing:-0.6px; text-decoration:none;
+  }
+  .btn.primary{background:var(--rose-strong); color:#fff; box-shadow:0 5px 0 #8d1042;}
+  .btn.primary:active{transform:translateY(3px); box-shadow:0 2px 0 #8d1042;}
+  .btn.secondary{background:#fff; color:var(--rose); border:3px solid var(--rose-strong); margin-top:14px; box-shadow:var(--shadow);}
+  .btn.secondary:active{background:var(--rose-soft);}
+  .btn.ghost{background:#fff; color:var(--ink); border:2px solid var(--line); margin-top:12px; box-shadow:var(--shadow);}
+  .btn .ico{font-size:32px; line-height:1;}
+  .hidden-input{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;}
+  .linkbtn{
+    display:block; width:100%; margin:18px 0 0; padding:14px;
+    background:none; border:0; font-family:inherit; font-size:21px;
+    font-weight:800; color:var(--rose); text-decoration:underline; text-underline-offset:4px;
+    cursor:pointer;
+  }
+  .hint{
+    margin:18px 18px 0; padding:16px 18px; border-radius:16px;
+    background:#fff; border:2px solid var(--line2); color:var(--ink2);
+    font-size:21px; line-height:1.45;
+  }
+  footer{padding:6px 18px 10px;}
+  .footer-btn{
+    background:none; border:0; color:var(--ink2); font-family:inherit;
+    font-size:20px; text-decoration:underline; padding:14px 4px; cursor:pointer;
+  }
+
+  /* ── 사진 띠 ───────────────────────────── */
+  .photo-band{width:100%; height:34vh; min-height:150px; max-height:280px; background:#f3dde5; overflow:hidden;}
+  .photo-band.small{height:26vh; min-height:120px; max-height:210px;}
+  .photo-band img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-band.empty{display:none;}
+
+  /* ── 찾는 중 ───────────────────────────── */
+  .spinner{
+    width:76px; height:76px; margin:26px auto 20px; border-radius:50%;
+    border:9px solid #f7ccda; border-top-color:var(--rose-strong);
+    animation:spin 1s linear infinite, pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes pulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.06);}}
+
+  /* ── 결과 ───────────────────────────── */
+  .kicker{font-size:20px; font-weight:800; color:var(--rose);}
+  #resName{font-size:clamp(34px, 9.6vw, 44px); margin:2px 0 4px;}
+  .sci{font-size:20px; color:var(--ink2); font-style:italic; margin-bottom:14px; word-break:break-word;}
+  .conf{margin:0 0 16px;}
+  .conf-bar{height:16px; border-radius:10px; background:#f2d3de; overflow:hidden;}
+  .conf-bar i{display:block; height:100%; background:var(--rose-strong); width:0; transition:width .5s ease;}
+  .conf-txt{font-size:20px; font-weight:800; color:var(--ink2); margin-top:8px;}
+  .care{background:#fff; border:2px solid var(--line); border-radius:20px; padding:6px 16px; margin:0 0 14px;}
+  .care-row{display:flex; gap:14px; align-items:flex-start; padding:14px 0;}
+  .care-row + .care-row{border-top:2px solid var(--line2);}
+  .care-ico{font-size:32px; line-height:1.1;}
+  .care-label{font-size:20px; font-weight:800; color:var(--rose);}
+  .care-val{font-size:23px; font-weight:800; color:var(--ink); line-height:1.35;}
+  .tip{font-size:20px; color:var(--ink2); padding:0 4px 6px;}
+  .warn{
+    margin:0 0 14px; padding:14px 16px; border-radius:16px;
+    background:#fff8e1; border:2px solid #e8c56a; font-size:20px; font-weight:700; color:#4a3200;
+  }
+  .others{margin:4px 0 12px;}
+  .others-t{font-size:20px; font-weight:800; color:var(--ink2); margin-bottom:10px;}
+  .others-list{display:flex; flex-direction:column; gap:10px;}
+  .other{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    width:100%; padding:16px; border-radius:16px; border:2px solid var(--line);
+    background:#fff; font-family:inherit; font-size:21px; font-weight:800;
+    color:var(--ink); cursor:pointer; text-align:left;
+  }
+  .other span{color:var(--rose); white-space:nowrap;}
+  .actions{margin-top:6px;}
+  .src{font-size:20px; color:var(--ink2); margin-top:16px; padding:0 4px;}
+
+  /* ── 안내 화면 ───────────────────────────── */
+  .big-ico{font-size:64px; line-height:1; margin:8px 0 12px;}
+  .tips{margin:16px 0 0; padding:0; list-style:none; text-align:left;}
+  .tips li{
+    position:relative; padding:14px 16px 14px 46px; margin-bottom:10px;
+    background:#fff; border:2px solid var(--line2); border-radius:16px;
+    font-size:21px; font-weight:700; color:var(--ink); line-height:1.4;
+  }
+  .tips li::before{content:"✔"; position:absolute; left:16px; top:14px; color:var(--rose); font-size:20px;}
+
+  /* ── 설정 ───────────────────────────── */
+  .field-label{font-size:21px; font-weight:800; margin:0 0 10px;}
+  input[type=text]{
+    width:100%; min-height:72px; padding:14px 16px; border-radius:16px;
+    border:3px solid var(--line); background:#fff; color:var(--ink);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:21px;
+  }
+  input[type=text]:focus{outline:4px solid #f7bcd0; border-color:var(--rose-strong);}
+  .note{font-size:20px; color:var(--ink2); margin-top:14px; line-height:1.45;}
+  .note b{color:var(--rose);}
+
+  /* ── 내 화초 ───────────────────────────── */
+  .garden{display:flex; flex-direction:column; gap:12px; margin-top:6px;}
+  .garden-item{
+    display:flex; align-items:center; gap:14px; width:100%; padding:12px;
+    background:#fff; border:2px solid var(--line); border-radius:18px;
+    text-align:left; font-family:inherit; cursor:pointer;
+  }
+  .garden-item img{width:84px; height:84px; border-radius:14px; object-fit:cover; flex:0 0 auto; background:#f3dde5;}
+  .garden-item .nm{font-size:23px; font-weight:900; color:var(--ink); line-height:1.3;}
+  .garden-item .dt{font-size:20px; color:var(--ink2);}
+  .del{
+    margin-left:auto; flex:0 0 auto; width:56px; height:56px; border-radius:50%;
+    border:2px solid var(--line); background:#fff; color:var(--rose);
+    font-size:24px; font-weight:900; cursor:pointer; font-family:inherit;
+  }
+  .empty-box{padding:24px 18px; background:#fff; border:2px solid var(--line2); border-radius:18px; font-size:21px; color:var(--ink2); text-align:center;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ① 첫 화면 -->
+  <section class="screen on" id="s-start">
+    <div class="top">
+      <h1>화초 이름<br>알아보기</h1>
+      <p class="lead">사진을 찍으면 이름과<br>물 주는 법을 알려 드려요.</p>
+    </div>
+    <div class="pad">
+      <label class="btn primary" for="fileCam">
+        <span class="ico">📷</span><span>화초 사진 찍기</span>
+      </label>
+      <label class="btn secondary" for="fileAlbum">
+        <span class="ico">🖼️</span><span>앨범에서 고르기</span>
+      </label>
+      <button class="linkbtn" id="btnGarden" hidden>내 화초 보기</button>
+    </div>
+    <p class="hint">잎이나 꽃이 크게 나오게 찍으면 더 잘 맞혀요.</p>
+    <footer><button class="footer-btn" id="btnSettings">설정</button></footer>
+  </section>
+
+  <!-- ② 찾는 중 -->
+  <section class="screen" id="s-loading">
+    <div class="photo-band" id="loadBand"><img id="loadPhoto" alt="찍은 화초 사진"></div>
+    <div class="pad center">
+      <div class="spinner"></div>
+      <h2 id="loadTitle">찾고 있어요</h2>
+      <p class="lead" id="loadSub">조금만 기다려 주세요.</p>
+    </div>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section class="screen" id="s-result">
+    <div class="photo-band small" id="resBand"><img id="resPhoto" alt="찍은 화초 사진"></div>
+    <div class="pad">
+      <div class="kicker">이 화초는</div>
+      <h2 id="resName">—</h2>
+      <p class="sci" id="resSci"></p>
+      <div class="conf">
+        <div class="conf-bar"><i id="confFill"></i></div>
+        <div class="conf-txt" id="confTxt"></div>
+      </div>
+      <p class="warn" id="resWarn" hidden></p>
+      <div class="care">
+        <div class="care-row">
+          <span class="care-ico">💧</span>
+          <div><div class="care-label">물 주기</div><div class="care-val" id="careWater">—</div></div>
+        </div>
+        <div class="care-row">
+          <span class="care-ico">☀️</span>
+          <div><div class="care-label">햇빛</div><div class="care-val" id="careLight">—</div></div>
+        </div>
+      </div>
+      <p class="tip" id="careTip"></p>
+      <div class="others" id="others" hidden>
+        <div class="others-t">혹시 이런 화초일 수도 있어요</div>
+        <div class="others-list" id="othersList"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnAgain1">다시 찍기</button>
+        <button class="btn ghost" id="btnSave">내 화초에 저장</button>
+      </div>
+      <p class="src" id="resSrc">이름은 Pl@ntNet 사진 인식 결과예요.</p>
+    </div>
+  </section>
+
+  <!-- ④ 안내(못 찾음·열쇠 없음·오류) -->
+  <section class="screen" id="s-msg">
+    <div class="photo-band small" id="msgBand"><img id="msgPhoto" alt="찍은 화초 사진"></div>
+    <div class="pad">
+      <div class="center">
+        <div class="big-ico" id="msgIco">🤔</div>
+        <h2 id="msgTitle">잘 모르겠어요</h2>
+        <p class="lead" id="msgBody"></p>
+      </div>
+      <ul class="tips" id="msgTips"></ul>
+      <div class="actions">
+        <button class="btn primary" id="btnAgain2">다시 찍기</button>
+        <button class="btn ghost" id="btnOpenSettings" hidden>열쇠 넣기</button>
+        <button class="btn ghost" id="btnHome">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 설정 -->
+  <section class="screen" id="s-settings">
+    <div class="top"><h1>설정</h1></div>
+    <div class="pad">
+      <p class="field-label">Pl@ntNet 열쇠(API 키)</p>
+      <input type="text" id="keyInput" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="열쇠를 붙여 넣으세요">
+      <div class="actions">
+        <button class="btn primary" id="btnKeySave">저장</button>
+        <button class="btn ghost" id="btnKeyClear">열쇠 지우기</button>
+        <button class="btn ghost" id="btnKeyBack">처음으로</button>
+      </div>
+      <p class="note">
+        열쇠가 있으면 화초 이름을 찾아 드려요.<br>
+        무료 열쇠는 <b>my.plantnet.org</b> 에서 받을 수 있어요.<br>
+        열쇠를 넣지 않으면 이름을 지어내지 않고 모른다고 알려 드려요.
+      </p>
+    </div>
+  </section>
+
+  <!-- ⑥ 내 화초 -->
+  <section class="screen" id="s-garden">
+    <div class="top"><h1>내 화초</h1><p class="lead" id="gardenCount"></p></div>
+    <div class="pad">
+      <div class="garden" id="gardenList"></div>
+      <div class="actions">
+        <button class="btn primary" id="btnGardenCam">화초 사진 찍기</button>
+        <button class="btn ghost" id="btnGardenBack">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<input id="fileCam" class="hidden-input" type="file" accept="image/*" capture="environment">
+<input id="fileAlbum" class="hidden-input" type="file" accept="image/*">
+
+<script src="config.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   화초 이름 알아보기 — 시니어용 단순 화면
+   사진 → Pl@ntNet 식별 → 이름 + 물 주기 + 햇빛
+   ═══════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+
+  /* ── 자주 키우는 화초의 관리 요령 (학명 조각으로 찾음) ── */
+  var CARE = [
+    {k:['monstera','philodendron'], ko:'몬스테라', water:'1주일에 한 번, 흙이 마르면 듬뿍', light:'밝은 간접 햇빛', tip:'잎에 갈라진 구멍은 정상이에요.'},
+    {k:['sansevieria','trifasciata'], ko:'산세베리아', water:'2~3주에 한 번, 흙이 완전히 마르면', light:'해가 직접 닿지 않는 곳', tip:'물을 적게 줘도 잘 견뎌요.'},
+    {k:['spathiphyllum'], ko:'스파티필름', water:'5~7일에 한 번, 잎이 살짝 처지면', light:'밝은 간접 햇빛', tip:'물이 모자라면 잎이 축 처져요.'},
+    {k:['epipremnum','scindapsus'], ko:'포토스', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'줄기가 길게 자라요.'},
+    {k:['zamioculcas'], ko:'금전수', water:'2~3주에 한 번', light:'간접 햇빛, 어두운 곳도 괜찮아요', tip:'물을 너무 자주 주면 뿌리가 썩어요.'},
+    {k:['ficus elastica','elastica'], ko:'고무나무', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'잎을 자주 닦아 주면 좋아요.'},
+    {k:['ficus benjamina','benjamina'], ko:'벤자민 고무나무', water:'1주일에 한 번', light:'햇빛 잘 드는 창가', tip:'자리를 자주 옮기면 잎이 떨어져요.'},
+    {k:['dracaena','sanderiana'], ko:'드라세나', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'물은 흙이 마른 뒤에 주세요.'},
+    {k:['chlorophytum'], ko:'접란', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎 끝이 마르면 물이 부족해요.'},
+    {k:['aloe'], ko:'알로에', water:'2~3주에 한 번, 흙이 바싹 마르면', light:'햇빛 잘 드는 곳', tip:'물을 많이 주면 썩어요.'},
+    {k:['echeveria','crassula','sedum','haworthia','graptopetalum'], ko:'다육이', water:'2주~한 달에 한 번', light:'햇빛 잘 드는 곳', tip:'잎이 쭈글쭈글하면 그때 물을 주세요.'},
+    {k:['cactus','opuntia','mammillaria','echinopsis'], ko:'선인장', water:'3~4주에 한 번, 겨울에는 거의 안 줘요', light:'햇빛 잘 드는 곳', tip:'물을 적게 줄수록 튼튼해요.'},
+    {k:['phalaenopsis'], ko:'호접란', water:'1주일에 한 번, 물에 10분 담갔다 빼기', light:'밝은 간접 햇빛', tip:'꽃이 진 뒤에도 물은 계속 주세요.'},
+    {k:['dendrobium','cymbidium'], ko:'난', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎겨드랑이에 물이 고이지 않게 하세요.'},
+    {k:['anthurium'], ko:'안스리움', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'꽃처럼 보이는 건 잎이에요.'},
+    {k:['calathea','goeppertia','maranta'], ko:'칼라테아', water:'4~5일에 한 번, 흙이 살짝 마르면', light:'밝은 간접 햇빛', tip:'잎이 마르면 물과 습도가 부족해요.'},
+    {k:['aglaonema'], ko:'아글라오네마', water:'1주일에 한 번', light:'간접 햇빛, 어두운 곳도 괜찮아요', tip:'잎 무늬가 예쁜 관엽식물이에요.'},
+    {k:['dieffenbachia'], ko:'디펜바키아', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'줄기를 자르면 진액이 나와요. 만진 뒤 손을 씻으세요.'},
+    {k:['syngonium'], ko:'싱고니움', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎 색이 연해지면 빛이 부족해요.'},
+    {k:['alocasia'], ko:'알로카시아', water:'5~7일에 한 번', light:'밝은 간접 햇빛', tip:'겨울에는 물을 줄여 주세요.'},
+    {k:['peperomia'], ko:'페페로미아', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'잎에 물이 고이지 않게 하세요.'},
+    {k:['codiaeum'], ko:'크로톤', water:'1주일에 한 번', light:'햇빛 잘 드는 곳', tip:'빛이 부족하면 잎 색이 흐려져요.'},
+    {k:['begonia'], ko:'베고니아', water:'흙이 마르면 한 번', light:'밝은 간접 햇빛', tip:'잎에 물을 직접 뿌리지 마세요.'},
+    {k:['saintpaulia'], ko:'아프리카 바이올렛', water:'흙이 마르면, 잎에 물이 안 닿게', light:'밝은 간접 햇빛', tip:'아래쪽에서 물을 주면 좋아요.'},
+    {k:['kalanchoe'], ko:'칼랑코에', water:'2주에 한 번', light:'햇빛 잘 드는 곳', tip:'꽃이 필 때 물을 조금 더 주세요.'},
+    {k:['schlumbergera'], ko:'크리스마스 선인장', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'겨울에 꽃이 피어요.'},
+    {k:['hedera'], ko:'아이비', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎이 노래지면 물이 많아요.'},
+    {k:['areca','dypsis','chrysalidocarpus'], ko:'아레카야자', water:'1주일에 한 번', light:'밝은 간접 햇빛', tip:'잎 끝이 마르면 습도가 부족해요.'},
+    {k:['chamaedorea'], ko:'테이블야자', water:'1주일에 한 번', light:'간접 햇빛', tip:'햇빛이 강하면 잎이 타요.'},
+    {k:['rhapis'], ko:'관음죽', water:'1주일에 한 번', light:'간접 햇빛', tip:'물은 흙이 마른 뒤에 주세요.'},
+    {k:['pachira'], ko:'파키라', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'줄기가 굵어 물을 저장해요.'},
+    {k:['oxalis'], ko:'사랑초', water:'흙이 마르면 한 번', light:'밝은 간접 햇빛', tip:'밤에는 잎을 접어요.'},
+    {k:['cyclamen'], ko:'시클라멘', water:'흙이 마르면, 잎에 물이 안 닿게', light:'밝은 간접 햇빛', tip:'서늘한 곳을 좋아해요.'},
+    {k:['clivia'], ko:'군자란', water:'1~2주에 한 번', light:'밝은 간접 햇빛', tip:'뿌리가 꽉 차야 꽃이 피어요.'},
+    {k:['hydrangea'], ko:'수국', water:'흙이 마르면 자주, 듬뿍', light:'오전 햇빛', tip:'물을 아주 좋아해요.'},
+    {k:['rosa','rose'], ko:'장미', water:'흙이 마르면 듬뿍', light:'햇빛 잘 드는 곳', tip:'잎에 물이 오래 머물지 않게 하세요.'},
+    {k:['pelargonium'], ko:'제라늄', water:'1주일에 한 번', light:'햇빛 잘 드는 곳', tip:'꽃이 진 가지는 잘라 주세요.'},
+    {k:['chrysanthemum'], ko:'국화', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'물이 모자라면 꽃이 빨리 시들어요.'},
+    {k:['dianthus'], ko:'카네이션', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'물은 흙에만 주세요.'},
+    {k:['gerbera'], ko:'거베라', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'꽃대가 쓰러지면 물이 부족해요.'},
+    {k:['tulipa'], ko:'튤립', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'꽃이 지면 물을 줄여 주세요.'},
+    {k:['hyacinthus'], ko:'히아신스', water:'흙이 마르면 한 번', light:'밝은 곳', tip:'향기가 좋은 봄꽃이에요.'},
+    {k:['narcissus'], ko:'수선화', water:'흙이 마르면 한 번', light:'밝은 곳', tip:'물을 너무 많이 주면 구근이 썩어요.'},
+    {k:['freesia'], ko:'프리지아', water:'흙이 마르면 한 번', light:'밝은 곳', tip:'향기가 좋은 봄꽃이에요.'},
+    {k:['lilium'], ko:'백합', water:'흙이 마르면 듬뿍', light:'햇빛 잘 드는 곳', tip:'꽃가루가 옷에 묻으면 잘 지워지지 않아요.'},
+    {k:['jasminum'], ko:'자스민', water:'1주일에 한 번', light:'햇빛 잘 드는 곳', tip:'향기가 좋아요.'},
+    {k:['gardenia'], ko:'치자', water:'흙이 마르면 한 번', light:'밝은 곳', tip:'물이 모자라면 꽃봉오리가 떨어져요.'},
+    {k:['camellia'], ko:'동백', water:'흙이 마르면 한 번', light:'밝은 곳', tip:'서늘한 곳에서 잘 자라요.'},
+    {k:['hibiscus'], ko:'히비스커스', water:'흙이 마르면 듬뿍', light:'햇빛 잘 드는 곳', tip:'꽃이 하루 만에 지는 것도 있어요.'},
+    {k:['ocimum'], ko:'바질', water:'흙이 마르면 자주', light:'햇빛 잘 드는 곳', tip:'잎을 따면 더 잘 자라요.'},
+    {k:['mentha'], ko:'민트', water:'1~2일에 한 번', light:'밝은 곳', tip:'물을 좋아해요.'},
+    {k:['rosmarinus'], ko:'로즈마리', water:'흙이 마르면 한 번', light:'햇빛 잘 드는 곳', tip:'물이 많으면 잎이 노래져요.'},
+    {k:['lavandula'], ko:'라벤더', water:'1~2주에 한 번', light:'햇빛 잘 드는 곳', tip:'물이 적은 편이 좋아요.'},
+    {k:['thymus'], ko:'타임', water:'1주일에 한 번', light:'햇빛 잘 드는 곳', tip:'마르게 키우는 게 좋아요.'},
+    {k:['nephrolepis','asplenium','pteris'], ko:'고사리', water:'2~3일에 한 번, 흙을 촉촉하게', light:'밝은 간접 햇빛', tip:'습한 곳을 좋아해요.'},
+    {k:['euphorbia'], ko:'유포르비아', water:'2주에 한 번', light:'햇빛 잘 드는 곳', tip:'줄기를 자르면 흰 즙이 나와요. 만지지 마세요.'}
+  ];
+
+  var LS_KEY = 'plantnet_key';
+  var LS_GARDEN = 'plant_garden_v1';
+  var API = 'https://my-api.plantnet.org/v2/identify/all';
+
+  var els = {};
+  function $(id){ return document.getElementById(id); }
+
+  /* ── 화면 바꾸기 ── */
+  var SCREENS = ['s-start','s-loading','s-result','s-msg','s-settings','s-garden'];
+  function show(id){
+    SCREENS.forEach(function(s){ $(s).classList.toggle('on', s === id); });
+    window.scrollTo(0,0);
+  }
+
+  /* ── 열쇠 ── */
+  function getKey(){
+    var saved = '';
+    try { saved = localStorage.getItem(LS_KEY) || ''; } catch(e){}
+    saved = saved.trim();
+    if (saved) return saved;
+    var codeKey = (window.PLANTNET_KEY || '').trim();
+    return codeKey;
+  }
+
+  /* ── 관리 요령 찾기 ── */
+  function careFor(scientificName){
+    var s = (scientificName || '').toLowerCase();
+    for (var i=0;i<CARE.length;i++){
+      var c = CARE[i];
+      for (var j=0;j<c.k.length;j++){
+        if (s.indexOf(c.k[j]) !== -1) return c;
+      }
+    }
+    return null;
+  }
+
+  /* ── 사진 준비(크기 줄이기) ── */
+  function prepare(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var scaled = fit(w, h, 1280);
+          var c = document.createElement('canvas');
+          c.width = scaled.w; c.height = scaled.h;
+          c.getContext('2d').drawImage(img, 0, 0, scaled.w, scaled.h);
+          var prev = fit(w, h, 520);
+          var p = document.createElement('canvas');
+          p.width = prev.w; p.height = prev.h;
+          p.getContext('2d').drawImage(img, 0, 0, prev.w, prev.h);
+          var preview = p.toDataURL('image/jpeg', 0.8);
+          c.toBlob(function(blob){
+            URL.revokeObjectURL(url);
+            if (!blob) { reject(new Error('이미지를 읽지 못했어요')); return; }
+            resolve({blob: blob, preview: preview});
+          }, 'image/jpeg', 0.9);
+        } catch(err){ URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했어요')); };
+      img.src = url;
+    });
+  }
+  function fit(w, h, max){
+    var s = Math.min(1, max / Math.max(w, h));
+    return {w: Math.max(1, Math.round(w*s)), h: Math.max(1, Math.round(h*s))};
+  }
+
+  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ── 식별 ── */
+  function identify(blob, key){
+    var fd = new FormData();
+    fd.append('images', blob, 'plant.jpg');
+    fd.append('organs', 'auto');
+    var url = API + '?api-key=' + encodeURIComponent(key) + '&lang=ko&nb-results=4';
+    return fetch(url, {method:'POST', body: fd}).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try { data = JSON.parse(txt); } catch(e){}
+        return {status: res.status, data: data};
+      });
+    });
+  }
+
+  /* ── 현재 사진 ── */
+  var current = {photo: '', file: null, result: null};
+
+  function setBand(bandId, imgId, src){
+    var band = $(bandId), img = $(imgId);
+    if (src){ img.src = src; band.classList.remove('empty'); }
+    else { img.removeAttribute('src'); band.classList.add('empty'); }
+  }
+
+  /* ── 사진 고르면 시작 ── */
+  function onFile(file){
+    if (!file) return;
+    current.file = file;
+    var key = getKey();
+    var localPhoto = '';
+
+    // 1) 사진을 화면에 크게 보여 주고
+    var url = URL.createObjectURL(file);
+    setBand('loadBand','loadPhoto', url);
+    $('loadTitle').textContent = '사진을 준비하고 있어요';
+    $('loadSub').textContent = '조금만 기다려 주세요.';
+    show('s-loading');
+
+    prepare(file).then(function(prep){
+      localPhoto = prep.preview;
+      current.photo = prep.preview;
+
+      if (!key){
+        // 열쇠가 없으면 이름을 지어내지 않는다.
+        return delay(500).then(function(){
+          showNoKey(prep.preview);
+        });
+      }
+
+      $('loadTitle').textContent = '찾고 있어요';
+      $('loadSub').textContent = '보통 3초쯤 걸려요.';
+      var started = Date.now();
+      return identify(prep.blob, key).then(function(out){
+        // 너무 빨리 지나가면 화면이 깜빡여서 최소 1초는 보여 준다
+        var wait = Math.max(0, 900 - (Date.now() - started));
+        return delay(wait).then(function(){ handleResult(out, prep.preview); });
+      });
+    }).catch(function(err){
+      showMsg({
+        photo: localPhoto,
+        ico: '😥',
+        title: '사진을 읽을 수 없어요',
+        body: '다른 사진으로 다시 해 볼까요?',
+        tips: [],
+        again: true
+      });
+    });
+  }
+
+  function handleResult(out, photo){
+    var data = out.data;
+
+    if (out.status === 401 || out.status === 403){
+      showMsg({photo: photo, ico:'🔑', title:'열쇠가 맞지 않아요', body:'설정에서 열쇠를 다시 넣어 주세요.', tips:[], again:true, settings:true});
+      return;
+    }
+    if (out.status === 429){
+      showMsg({photo: photo, ico:'⏰', title:'오늘은 횟수를 다 썼어요', body:'내일 다시 찍어 주세요.', tips:[], again:true});
+      return;
+    }
+    if (out.status === 404 || !data || !data.results || !data.results.length){
+      showMsg({
+        photo: photo, ico:'🤔', title:'잘 모르겠어요',
+        body:'잎이나 꽃이 크게 나오게 다시 찍어 보세요.',
+        tips:['화초 한 그루만 나오게 찍어 주세요.','잎 한 장을 가까이서 찍으면 더 잘 맞혀요.','밝은 곳에서 찍어 주세요.'],
+        again:true
+      });
+      return;
+    }
+    if (out.status >= 400){
+      showMsg({photo: photo, ico:'📡', title:'이름을 못 찾았어요', body:'인터넷을 확인하고 다시 해 볼까요?', tips:[], again:true});
+      return;
+    }
+
+    var list = data.results.map(function(r){
+      var sp = r.species || {};
+      var ko = (sp.commonNames && sp.commonNames.length) ? sp.commonNames[0] : '';
+      return {
+        name: ko,
+        sci: sp.scientificNameWithoutAuthor || sp.scientificName || '',
+        score: typeof r.score === 'number' ? r.score : 0,
+        gbif: sp.gbif && sp.gbif.id ? sp.gbif.id : null
+      };
+    }).filter(function(x){ return x.sci; });
+
+    if (!list.length){
+      showMsg({photo: photo, ico:'🤔', title:'잘 모르겠어요', body:'잎이 크게 나오게 다시 찍어 보세요.', tips:[], again:true});
+      return;
+    }
+    current.result = {photo: photo, list: list};
+    renderResult(photo, list, 0, true);
+  }
+
+  /* ── 결과 그리기 ── */
+  function renderResult(photo, list, index, withOthers){
+    var item = list[index];
+    var care = careFor(item.sci);
+    var korean = item.name || (care && care.ko) || '';
+
+    setBand('resBand','resPhoto', photo);
+    $('resName').textContent = korean || item.sci;   // 한국어 이름이 없으면 학명만 (지어내지 않음)
+    $('resSci').textContent = korean ? item.sci : '학명만 찾았어요';
+
+    var pct = Math.round(item.score * 100);
+    $('confFill').style.width = Math.max(4, Math.min(100, pct)) + '%';
+    $('confTxt').textContent = '일치도 ' + pct + '%';
+
+    if (item.score < 0.25){
+      $('resWarn').hidden = false;
+      $('resWarn').textContent = '정확하지 않을 수 있어요. 잎이나 꽃을 크게 다시 찍어 보세요.';
+    } else {
+      $('resWarn').hidden = true;
+    }
+
+    if (care){
+      $('careWater').textContent = care.water;
+      $('careLight').textContent = care.light;
+      $('careTip').textContent = care.tip || '';
+    } else {
+      $('careWater').textContent = '아직 관리 요령이 없어요';
+      $('careLight').textContent = '아직 관리 요령이 없어요';
+      $('careTip').textContent = '이 화초의 물 주기 정보는 아직 준비되지 않았어요.';
+    }
+
+    var box = $('others'), listEl = $('othersList');
+    listEl.innerHTML = '';
+    var rest = list.slice(1, 4);
+    if (withOthers && rest.length){
+      box.hidden = false;
+      rest.forEach(function(r, i){
+        var b = document.createElement('button');
+        b.className = 'other';
+        var nm = r.name || (careFor(r.sci) ? careFor(r.sci).ko : r.sci);
+        b.innerHTML = '<span class="nm2"></span><span>' + Math.round(r.score*100) + '%</span>';
+        b.querySelector('.nm2').textContent = nm;
+        b.addEventListener('click', function(){ renderResult(photo, list, i+1, false); });
+        listEl.appendChild(b);
+      });
+    } else {
+      box.hidden = true;
+    }
+
+    $('resSrc').textContent = '이름은 Pl@ntNet 사진 인식 결과예요.';
+    current.shown = {name: korean || item.sci, sci: item.sci, pct: pct,
+      water: $('careWater').textContent, light: $('careLight').textContent, photo: photo};
+    show('s-result');
+  }
+
+  /* ── 안내 화면 ── */
+  function showMsg(o){
+    current.msg = o;
+    setBand('msgBand','msgPhoto', o.photo || '');
+    $('msgIco').textContent = o.ico || '🤔';
+    $('msgTitle').textContent = o.title || '';
+    $('msgBody').textContent = o.body || '';
+    var ul = $('msgTips');
+    ul.innerHTML = '';
+    (o.tips || []).forEach(function(t){
+      var li = document.createElement('li'); li.textContent = t; ul.appendChild(li);
+    });
+    $('btnAgain2').hidden = !o.again;
+    $('btnOpenSettings').hidden = !o.settings;
+    show('s-msg');
+  }
+
+  function showNoKey(photo){
+    showMsg({
+      photo: photo,
+      ico: '🔑',
+      title: '지금은 이름을 찾을 수 없어요',
+      body: '무료 열쇠(API 키)를 넣으면 화초 이름을 알려 드려요.',
+      tips: [
+        '아래 [열쇠 넣기]를 눌러 주세요.',
+        'my.plantnet.org 에서 무료로 받을 수 있어요.',
+        '열쇠를 넣기 전에도 사진은 찍어 볼 수 있어요.'
+      ],
+      again: true,
+      settings: true
+    });
+  }
+
+  /* ── 내 화초 저장 ── */
+  function loadGarden(){
+    try { return JSON.parse(localStorage.getItem(LS_GARDEN) || '[]') || []; }
+    catch(e){ return []; }
+  }
+  function saveGarden(list){
+    try { localStorage.setItem(LS_GARDEN, JSON.stringify(list)); } catch(e){}
+  }
+  function refreshGardenLink(){
+    var n = loadGarden().length;
+    var b = $('btnGarden');
+    b.hidden = n === 0;
+    b.textContent = '내 화초 보기 (' + n + ')';
+  }
+  function renderGarden(){
+    var list = loadGarden();
+    var box = $('gardenList');
+    box.innerHTML = '';
+    $('gardenCount').textContent = list.length ? (list.length + '그루를 저장했어요.') : '아직 저장한 화초가 없어요.';
+    if (!list.length){
+      var e = document.createElement('div');
+      e.className = 'empty-box';
+      e.textContent = '화초를 찾은 뒤 [내 화초에 저장]을 눌러 보세요.';
+      box.appendChild(e);
+      return;
+    }
+    list.forEach(function(it, i){
+      var row = document.createElement('div');
+      row.className = 'garden-item';
+      var img = document.createElement('img');
+      img.alt = it.name; img.src = it.photo || '';
+      var txt = document.createElement('div');
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
+      var dt = document.createElement('div'); dt.className = 'dt'; dt.textContent = it.date || '';
+      txt.appendChild(nm); txt.appendChild(dt);
+      var del = document.createElement('button');
+      del.className = 'del'; del.textContent = '✕';
+      del.setAttribute('aria-label', it.name + ' 지우기');
+      del.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var cur = loadGarden(); cur.splice(i,1); saveGarden(cur); renderGarden(); refreshGardenLink();
+      });
+      row.appendChild(img); row.appendChild(txt); row.appendChild(del);
+      row.addEventListener('click', function(){
+        setBand('resBand','resPhoto', it.photo || '');
+        $('resName').textContent = it.name;
+        $('resSci').textContent = it.sci || '';
+        $('confFill').style.width = Math.max(4, Math.min(100, parseInt(it.pct,10) || 4)) + '%';
+        $('confTxt').textContent = '일치도 ' + (it.pct || 0) + '%';
+        $('resWarn').hidden = true;
+        $('careWater').textContent = it.water || '—';
+        $('careLight').textContent = it.light || '—';
+        $('careTip').textContent = '';
+        $('others').hidden = true;
+        $('resSrc').textContent = '내 화초에 저장한 기록이에요.';
+        current.shown = it;
+        show('s-result');
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function handleSave(){
+    var s = current.shown;
+    if (!s) return;
+    var list = loadGarden();
+    list.unshift({
+      name: s.name, sci: s.sci, pct: s.pct,
+      water: s.water, light: s.light,
+      photo: s.photo, date: new Date().toISOString().slice(0,10)
+    });
+    saveGarden(list.slice(0, 50));
+    refreshGardenLink();
+    var btn = $('btnSave');
+    btn.textContent = '저장했어요 ✔';
+    btn.disabled = true;
+    setTimeout(function(){ btn.textContent = '내 화초에 저장'; btn.disabled = false; }, 1500);
+  }
+
+  /* ── 사건 연결 ── */
+  function bind(){
+    $('fileCam').addEventListener('change', function(e){ onFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+    $('fileAlbum').addEventListener('change', function(e){ onFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+
+    $('btnAgain1').addEventListener('click', function(){ $('fileCam').click(); });
+    $('btnAgain2').addEventListener('click', function(){ $('fileCam').click(); });
+    $('btnHome').addEventListener('click', function(){ show('s-start'); });
+    $('btnSave').addEventListener('click', handleSave);
+
+    $('btnSettings').addEventListener('click', function(){
+      $('keyInput').value = getKey();
+      show('s-settings');
+    });
+    $('btnOpenSettings').addEventListener('click', function(){
+      $('keyInput').value = getKey();
+      show('s-settings');
+    });
+    $('btnKeySave').addEventListener('click', function(){
+      try { localStorage.setItem(LS_KEY, $('keyInput').value.trim()); } catch(e){}
+      show('s-start');
+    });
+    $('btnKeyClear').addEventListener('click', function(){
+      try { localStorage.removeItem(LS_KEY); } catch(e){}
+      $('keyInput').value = '';
+      show('s-start');
+    });
+    $('btnKeyBack').addEventListener('click', function(){ show('s-start'); });
+
+    $('btnGarden').addEventListener('click', function(){ renderGarden(); show('s-garden'); });
+    $('btnGardenBack').addEventListener('click', function(){ show('s-start'); });
+    $('btnGardenCam').addEventListener('click', function(){ $('fileCam').click(); });
+  }
+
+  bind();
+  refreshGardenLink();
+})();
+</script>
+</body>
+</html>
