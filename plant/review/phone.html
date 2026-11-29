@@ -38,12 +38,15 @@
         w.setTimeout = function(fn, ms){ return orig.call(w, fn, Math.max(ms || 0, 1) * 60); };
       }
       if (fake){
+        w.localStorage.setItem('plantnet_key', 'QA-TEST-ONLY');
         w.fetch = function(){
           return Promise.resolve({
             status: 200,
             text: function(){ return Promise.resolve(JSON.stringify(SAMPLE)); }
           });
         };
+      } else {
+        w.localStorage.removeItem('plantnet_key');
       }
     }catch(e){}
   });
