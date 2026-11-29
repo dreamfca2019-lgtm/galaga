@@ -235,6 +235,7 @@
         <button class="btn ghost" id="btnSave">내 화초에 저장</button>
       </div>
       <p class="src" id="resSrc">이름은 Pl@ntNet 사진 인식 결과예요.</p>
+      <button class="linkbtn" id="btnHome2">처음으로</button>
     </div>
   </section>
 
@@ -719,6 +720,7 @@
     $('btnAgain1').addEventListener('click', function(){ $('fileCam').click(); });
     $('btnAgain2').addEventListener('click', function(){ $('fileCam').click(); });
     $('btnHome').addEventListener('click', function(){ show('s-start'); });
+    $('btnHome2').addEventListener('click', function(){ show('s-start'); });
     $('btnSave').addEventListener('click', handleSave);
 
     $('btnSettings').addEventListener('click', function(){
