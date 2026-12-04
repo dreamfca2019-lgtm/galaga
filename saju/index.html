@@ -83,6 +83,9 @@
   }
   .row{display:flex;gap:9px;}
   .row > *{flex:1;min-width:0;}
+  .row select{padding:0 26px 0 12px;font-size:18px;
+    background-position:calc(100% - 18px) 25px,calc(100% - 12px) 25px;
+    background-size:6px 6px,6px 6px;}
   .chip{
     display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;margin-top:10px;
     font-family:inherit;font-size:17px;font-weight:700;color:var(--ink2);
@@ -210,7 +213,7 @@
   <header class="hero" id="hero">
     <div class="badge">만세력 · 토정비결 144괘</div>
     <h1>사주 <span class="dot">·</span> 토정비결</h1>
-    <p class="lead">생년월일과 태어난 시간만 넣으면<br>여덟 글자와 올해의 괘를 큰 글씨로 풀어 드립니다.</p>
+    <p class="lead">생년월일과 태어난 시간만 넣으면<br>사주팔자와 올해의 괘를 풀어 드립니다.</p>
   </header>
 
   <!-- 입력 화면 -->
@@ -274,6 +277,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
