@@ -764,9 +764,10 @@ function showResult() {
   /* 일간 성격 */
   html += '<div class="card">' +
     '<h2>나를 뜻하는 글자 <span class="h2s">' + GAN[ig] + ' · ' + il.oh + '</span></h2>' +
-    '<div class="ilgan"><div class="ilgan-badge o-' + il.oh + '">' + GAN_HAN[ig] + '</div>' +
-    '<div><div class="ilgan-title">' + GAN[ig] + '(' + il.oh + ') · ' + il.title + '</div>' +
-    '<p class="body">' + il.body + '</p></div></div>' +
+    '<div class="ilgan"><div class="ilgan-head">' +
+    '<div class="ilgan-badge o-' + il.oh + '">' + GAN_HAN[ig] + '</div>' +
+    '<div class="ilgan-title">' + GAN[ig] + '(' + il.oh + ') · ' + il.title + '</div></div>' +
+    '<p class="body">' + il.body + '</p></div>' +
     '</div>';
 
   /* 오행 */
