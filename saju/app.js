@@ -756,8 +756,9 @@ function showResult() {
     pillarCard("일주", saju.pillars.day) +
     pillarCard("시주", saju.pillars.hour) +
     '</div>' +
-    (saju.pillars.hour === null ? '<p class="note">태어난 시간을 몰라 시주는 비워 두었습니다. 세 글자만으로도 풀이는 충분합니다.</p>' : '') +
-    '<p class="note">일주(日柱)의 윗글자 <b>' + GAN[ig] + '(' + GAN_HAN[ig] + ')</b>가 바로 ‘나’를 뜻하는 글자입니다.</p>' +
+    '<p class="note">년주는 조상과 부모, 월주는 부모와 형제, 일주는 나와 배우자, 시주는 자녀와 말년을 봅니다.</p>' +
+    '<p class="note">일주(日柱)의 윗글자 <b>' + GAN[ig] + '(' + GAN_HAN[ig] + ')</b>가 바로 ‘나’를 뜻하는 글자입니다.' +
+    (saju.pillars.hour === null ? ' 태어난 시간을 몰라 시주는 비워 두었습니다.' : '') + '</p>' +
     '</div>';
 
   /* 일간 성격 */
@@ -819,6 +820,7 @@ function showResult() {
   $("result").innerHTML = html;
   $("result").hidden = false;
   $("screen-form").hidden = true;
+  $("hero").hidden = true;
   window.scrollTo(0, 0);
 
   App.last = { text: sajuSummaryText(input, saju, tj, tjText) };
@@ -856,6 +858,7 @@ function fallbackCopy(text, done) {
 function resetAll() {
   $("result").hidden = true;
   $("screen-form").hidden = false;
+  $("hero").hidden = false;
   App.last = null;
   $("inp-name").value = "";
   window.scrollTo(0, 0);
@@ -870,7 +873,7 @@ function toast(msg) {
 }
 
 function init() {
-  fillSelect($("sel-year"), 1930, 2030, "년", 0, "태어난 해");
+  fillSelect($("sel-year"), 1930, 2030, "년", 0, "년");
   fillSelect($("sel-month"), 1, 12, "월", 0, "월");
   fillSelect($("sel-day"), 1, 31, "일", 0, "일");
   $("sel-hour").innerHTML = '<option value="-1">모름 (시간을 모르겠어요)</option>' +

@@ -33,6 +33,7 @@
     color:var(--ink);
     font-size:18px;
     line-height:1.6;
+    word-break:keep-all;
     -webkit-text-size-adjust:100%;
   }
   .page{max-width:440px;margin:0 auto;padding:18px 16px 40px;}
@@ -64,8 +65,8 @@
   }
   select{
     background-image:linear-gradient(45deg,transparent 50%,#B2877E 50%),linear-gradient(135deg,#B2877E 50%,transparent 50%);
-    background-position:calc(100% - 22px) 25px,calc(100% - 15px) 25px;
-    background-size:7px 7px,7px 7px;background-repeat:no-repeat;padding-right:44px;
+    background-position:calc(100% - 20px) 25px,calc(100% - 13px) 25px;
+    background-size:7px 7px,7px 7px;background-repeat:no-repeat;padding-right:34px;
   }
   input[type=text]:focus,select:focus{border-color:var(--coral);background:#fff;}
   input::placeholder{color:#B9A6A2;font-weight:500;}
@@ -206,7 +207,7 @@
 <body>
 <div class="page">
 
-  <header class="hero">
+  <header class="hero" id="hero">
     <div class="badge">만세력 · 토정비결 144괘</div>
     <h1>사주 <span class="dot">·</span> 토정비결</h1>
     <p class="lead">생년월일과 태어난 시간만 넣으면<br>여덟 글자와 올해의 괘를 큰 글씨로 풀어 드립니다.</p>
@@ -271,7 +272,7 @@
   <section id="result" hidden></section>
 
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>
 </body>
