@@ -757,7 +757,7 @@ function showResult() {
     pillarCard("시주", saju.pillars.hour) +
     '</div>' +
     '<p class="note">년주는 조상과 부모, 월주는 부모와 형제, 일주는 나와 배우자, 시주는 자녀와 말년을 봅니다.</p>' +
-    '<p class="note">일주(日柱)의 윗글자 <b>' + GAN[ig] + '(' + GAN_HAN[ig] + ')</b>가 바로 ‘나’를 뜻하는 글자입니다.' +
+    '<p class="note">일주(日柱)의 윗글자 <b>' + GAN[ig] + '(' + GAN_HAN[ig] + ')</b>' + josa(GAN[ig], "가", "이") + ' 바로 ‘나’를 뜻하는 글자입니다.' +
     (saju.pillars.hour === null ? ' 태어난 시간을 몰라 시주는 비워 두었습니다.' : '') + '</p>' +
     '</div>';
 
@@ -794,6 +794,7 @@ function showResult() {
     '<h3>건강운</h3><p class="body">' + tjText.health + '</p>' +
     '<h3>대인 · 가정운</h3><p class="body">' + tjText.people + '</p>' +
     '<h3>올해의 조언</h3><p class="body advice">' + tjText.advice + '</p>' +
+    (input.inter ? '<p class="note">태어난 날이 음력 윤달이라, 토정비결은 전통 방식대로 같은 숫자의 평달(' + tj.lunarMonth + '월)로 계산했습니다.</p>' : '') +
     (tj.clamped ? '<p class="note">음력 생일이 30일인데 ' + tj.targetYear + '년 음력 ' + tj.lunarMonth + '월은 ' + tj.mdays + '일까지라 ' + tj.mdays + '일로 계산했습니다.</p>' : '') +
     '</div>';
 
@@ -831,6 +832,12 @@ function showResult() {
 }
 
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
+/* 받침에 따라 조사를 고름 (가/이, 를/을) */
+function josa(word, a, b) {
+  var c = word.charCodeAt(word.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return a;
+  return ((c - 0xac00) % 28) ? b : a;
+}
 
 function copyResult() {
   if (!App.last) return;
@@ -858,10 +865,22 @@ function fallbackCopy(text, done) {
 }
 function resetAll() {
   $("result").hidden = true;
+  $("result").innerHTML = "";
   $("screen-form").hidden = false;
   $("hero").hidden = false;
   App.last = null;
   $("inp-name").value = "";
+  App.state.lunar = false;
+  App.state.inter = false;
+  App.state.gender = "m";
+  App.state.hour = null;
+  setSeg("seg-cal", "solar");
+  setSeg("seg-gender", "m");
+  $("sel-year").value = "0";
+  $("sel-month").value = "0";
+  $("sel-hour").value = "-1";
+  $("btn-inter").classList.add("hidden");
+  refreshDays(false);
   window.scrollTo(0, 0);
 }
 var toastTimer = null;
